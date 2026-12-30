@@ -22,4 +22,6 @@ Put your own apps in `~/.config/pult/apps.json`, up to 12: `n` is an icon name f
 
 Code: MIT. Fonts: SIL OFL 1.1 (Pult is based on M PLUS 1p; Dela Gothic One). App logos belong to their owners.
 
+Mari's portrait was generated with ChatGPT.
+
 [Русский](README.md)

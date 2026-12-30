@@ -85,3 +85,5 @@ o.rebind("SUPER + SHIFT + P", "Пульт", "omarchy-shell pult toggle")
 ## Лицензии
 
 Код: MIT. Шрифты: SIL OFL 1.1, «Pult» сделан из [M PLUS 1p](https://fonts.google.com/specimen/M+PLUS+1p), рядом лежит [Dela Gothic One](https://fonts.google.com/specimen/Dela+Gothic+One). Логотипы программ принадлежат их владельцам.
+
+Портрет Мари нарисован нейросетью (ChatGPT).
