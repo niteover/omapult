@@ -8,6 +8,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Commons
 import qs.Ui
+import "words.js" as W
 
 Item {
   id: root
@@ -119,7 +120,7 @@ Item {
   FileView { id: claudeFile; path: root.home + "/.local/state/omarchy/agents/usage/claude.json"; printErrors: false; onLoaded: root.claude = root.parse(text(), {}) }
   FileView { id: codexFile; path: root.home + "/.local/state/omarchy/agents/usage/codex.json"; printErrors: false; onLoaded: root.codex = root.parse(text(), {}) }
   FileView {
-    id: inbox; path: root.home + "/.local/state/omarchy/dynamic-island/inbox.json"; printErrors: false
+    id: inbox; path: root.home + "/.local/state/omarchy/omabrow/inbox.json"; printErrors: false
     onLoaded: root.unread = root.parse(text(), []).filter(function(n) { return n && /telegram/i.test(String(n.app) + n.desktopEntry) }).length
   }
   Process {
@@ -155,7 +156,7 @@ Item {
       Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + a + "\" })")
       return "ok"
     }
-    return "нечего"
+    return "none"
   }
   function jump(agent) {
     root.dismiss()
@@ -267,7 +268,7 @@ Item {
           id: ws
           required property int index
           deck: root; order: 6 + index
-          objectName: "стол" + (index + 1)
+          objectName: "desk" + (index + 1)
           readonly property int wsId: { var m = Hyprland.focusedMonitor; var a = m && m.activeWorkspace ? m.activeWorkspace.id : 1; return Math.floor((Math.max(1, a) - 1) / 10) * 10 + index + 1 }
           readonly property var space: { var v = Hyprland.workspaces.values; for (var i = 0; i < v.length; i++) if (v[i].id === wsId) return v[i]; return null }
           readonly property bool here: { var m = Hyprland.focusedMonitor; return !!(m && m.activeWorkspace && m.activeWorkspace.id === wsId) }
@@ -304,7 +305,7 @@ Item {
               required property var modelData
               required property int index
               deck: root; order: 12 + index
-              objectName: "агент"
+              objectName: "agent"
               width: parent.width; height: 48; radius: 12
               readonly property bool waits: modelData.state === "wait"
               readonly property bool busy: modelData.state !== "idle"
@@ -333,11 +334,11 @@ Item {
       // часы: крупные цифры, как на плакатах; 104 = предел: самое широкое время (04:44, 00:40) занимает 392 из 396
       Spot {
         id: clock
-        deck: root; order: 8; objectName: "часы"
+        deck: root; order: 8; objectName: "clock"
         x: 316; y: 52; width: 436; height: 236; radius: 18
         color: sel ? root.cobalt : root.plate
         Big { x: 18; y: 15; text: ("0" + root.now.getHours()).slice(-2) + ":" + ("0" + root.now.getMinutes()).slice(-2); font.pixelSize: 104; font.letterSpacing: -4; color: root.bone }
-        Text { x: 22; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; text: root.now.getDate() + " " + ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"][root.now.getMonth()]; textFormat: Text.PlainText; font.family: "Pult"; font.pixelSize: 22; color: root.bone }
+        Text { x: 22; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; text: W.date(root.now, "day"); textFormat: Text.PlainText; font.family: "Pult"; font.pixelSize: 22; color: root.bone }
         Row {
           anchors { right: parent.right; bottom: parent.bottom; rightMargin: 22; bottomMargin: 18 }
           spacing: 10; visible: !!root.status.weather
@@ -355,7 +356,7 @@ Item {
           required property var modelData
           required property int index
           readonly property var v: root.limits(modelData.d)
-          deck: root; order: 10 + index; objectName: "лимит-" + modelData.n
+          deck: root; order: 10 + index; objectName: "limit-" + modelData.n
           x: 762; y: 52 + index * 123; width: 230; height: 113; radius: 18
           color: sel ? root.cobalt : root.plate
           Rectangle {
@@ -373,7 +374,7 @@ Item {
             x: 58; y: 8; width: 160; spacing: 6
             opacity: lim.v.stale || !lim.v.known ? .4 : 1
             Repeater {
-              model: [{ t: "5 ч", x: lim.v.five, s: 22 }, { t: "7 д", x: lim.v.week, s: 16 }]
+              model: [{ t: W.t("h5"), x: lim.v.five, s: 22 }, { t: W.t("d7"), x: lim.v.week, s: 16 }]
               Item {
                 id: part
                 required property var modelData
@@ -391,7 +392,7 @@ Item {
       // музыка
       Spot {
         id: mus
-        deck: root; order: 13; objectName: "музыка"
+        deck: root; order: 13; objectName: "music"
         x: 316; y: 298; width: 436; height: 178; radius: 18
         readonly property bool on: root.player !== null
         color: sel ? root.cobalt : root.plate
@@ -411,7 +412,7 @@ Item {
             Rectangle { anchors.centerIn: parent; width: 10; height: 10; radius: 5; color: root.void_ }
           }
         }
-        Big { x: 20; y: 16; width: 250; text: mus.on ? (root.player.trackTitle || root.player.identity) : "Тишина"; height: 82; font.pixelSize: text.length > 22 ? 20 : 34; maximumLineCount: text.length > 22 ? 3 : 2; wrapMode: Text.Wrap; elide: Text.ElideRight; color: root.bone }
+        Big { x: 20; y: 16; width: 250; text: mus.on ? (root.player.trackTitle || root.player.identity) : W.t("silence"); height: 82; font.pixelSize: text.length > 22 ? 20 : 34; maximumLineCount: text.length > 22 ? 3 : 2; wrapMode: Text.Wrap; elide: Text.ElideRight; color: root.bone }
         Text { x: 21; y: 104; width: 240; visible: mus.on; text: mus.on ? String(root.player.trackArtist || "") : ""; textFormat: Text.PlainText; elide: Text.ElideRight; font.family: "Pult"; font.bold: true; font.pixelSize: 15; color: mus.sel ? root.bone : root.quiet }
         Bars { x: 20; width: 236; height: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 22; count: 20; visible: mus.on && root.player.lengthSupported && root.player.length > 0 && root.player.length < 2592000; ink: mus.sel ? root.bone : root.orange; rest: mus.sel ? "#7e92f8" : root.track; value: { root.now; return mus.on && root.player.length > 0 ? root.player.position / root.player.length : 0 } }
         onHit: { if (mus.on) root.player.togglePlaying(); else root.run(["omarchy-launch-or-focus-tui", "cliamp --provider ytmusic"]) }
@@ -420,11 +421,11 @@ Item {
       // связь
       Spot {
         id: net
-        deck: root; order: 14; objectName: "связь"
+        deck: root; order: 14; objectName: "network"
         x: 762; y: 298; width: 230; height: 178; radius: 18
         color: sel ? root.cobalt : root.linkKnown && !root.linked ? root.red : root.plate
         Globe { anchors.centerIn: parent; anchors.verticalCenterOffset: root.linkKnown && !root.linked ? -14 : 0; width: root.linkKnown && !root.linked ? 118 : 154; height: width; alive: root.linked; running: root.opened; ink: net.sel ? root.bone : root.linked ? root.mint : root.linkKnown ? root.void_ : root.bone }
-        Text { visible: root.linkKnown && !root.linked; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; text: "Нет интернета"; font.family: "Pult"; font.bold: true; font.pixelSize: 16; color: net.sel ? root.bone : root.void_ }
+        Text { visible: root.linkKnown && !root.linked; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; text: W.t("noNet"); font.family: "Pult"; font.bold: true; font.pixelSize: 16; color: net.sel ? root.bone : root.void_ }
         onHit: { root.dismiss(); Quickshell.execDetached(["omarchy-shell", "omarchy.network", "open"]) }
       }
 

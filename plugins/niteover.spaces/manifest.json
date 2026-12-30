@@ -1,5 +1,21 @@
 {
-  "schemaVersion": 1, "id": "niteover.spaces", "name": "Столы", "version": "1.0.0", "author": "niteover", "description": "Столы логотипами открытых программ",
-  "kinds": ["bar-widget"], "entryPoints": { "barWidget": "BarWidget.qml" },
-  "barWidget": { "displayName": "Столы", "description": "Столы логотипами открытых программ", "category": "Пульт", "allowMultiple": false, "defaultSection": "left" }
+  "schemaVersion": 1,
+  "id": "niteover.spaces",
+  "name": "Spaces",
+  "version": "1.1.0",
+  "author": "niteover",
+  "description": "Workspaces shown as the logos of open apps",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Spaces",
+    "description": "Workspaces shown as the logos of open apps",
+    "category": "Omapult",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
 }

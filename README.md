@@ -1,43 +1,59 @@
-# Пульт
+# Omapult
 
-Одна клавиша, и перед тобой всё нужное: часы, погода, музыка, рабочие столы, программы и лимиты Клода с Кодексом. Для [Omarchy](https://omarchy.org).
+[Русский](README.ru.md)
 
-![Пульт: часы, музыка, рабочие столы, программы и лимиты](assets/pult.webp)
+One key opens a panel with the time, weather, music and your Claude and Codex limits, and launches your apps. For [Omarchy](https://omarchy.org).
 
-## Установка
+<img src="assets/en/pult.webp" width="760" alt="Omapult: workspaces, clock, music, limits and apps">
+
+## What's on it
+
+- **Numbers on the left** are workspaces: press one to go there.
+- **On the portrait** are your Claude and Codex chats. An orange one is waiting for you, press it to jump straight in.
+- **Clock and weather**, with music below: a click pauses it.
+- **Limits**: how much of the 5-hour and weekly limits you've used.
+- **Twelve apps at the bottom**, which you can replace with your own.
+- **Battery** along the top.
+
+Move with the arrows and Tab, open with Enter, close with Esc. The mouse works too.
+
+## What it adds to the top bar
+
+### Spaces
+
+Workspaces show the logos of open apps instead of numbers, so you can see what is where. The orange mark is the workspace you're on, the red one is where something wants you.
+
+<img src="assets/en/spaces.webp" width="480" alt="Workspaces shown as app logos">
+
+### Limits
+
+Click to see how much is left and when it resets.
+
+<img src="assets/en/limits.webp" width="480" alt="The Claude and Codex limits popup">
+
+## Install
 
 ```sh
-git clone https://github.com/niteover/omarchy-pult
-cd omarchy-pult
+git clone https://github.com/niteover/omapult
+cd omapult
 ./install.sh
 ```
 
-Затем добавь клавишу в `~/.config/hypr/bindings.lua`, например Super + Shift + P:
+It needs Omarchy 4 (tested on 4.6), `jq` and `python3`.
+
+The installer adds the panel, spaces and limits, changes the shell font to Pult and restarts the shell. Check that it worked: `omarchy-shell pult toggle`.
+
+Add the key yourself in `~/.config/hypr/bindings.lua`:
 
 ```lua
-o.rebind("SUPER + SHIFT + P", "Пульт", "omarchy-shell pult toggle")
+o.rebind("SUPER + SHIFT + P", "Omapult", "omarchy-shell pult toggle")
 ```
 
-Установщик включает три плагина, перезапускает оболочку и меняет её шрифт на «Pult». Вместе с пультом на верхней панели появятся:
+The language follows Omarchy: English, Russian, German, Spanish, French, Portuguese, Chinese and Japanese. Any other language gets English.
 
-- **Столы**: вместо номеров стоят логотипы открытых программ
-- **Лимиты**: сколько израсходовано у Клода и Кодекса и когда сброс
+## Your own apps
 
-<img src="assets/limits.webp" width="480" alt="Окошко лимитов">
-
-## Управление
-
-| Клавиша | Что делает |
-|---|---|
-| Стрелки, Tab | перейти к другой плашке |
-| Enter | открыть |
-| Esc | закрыть |
-
-Мышь тоже работает.
-
-## Свои программы
-
-Список лежит в `~/.config/pult/apps.json`, до 12 штук. Без этого файла показывается набор с картинки.
+The list is `~/.config/pult/apps.json`, up to 12. Without that file you get the set in the picture.
 
 ```json
 [
@@ -46,11 +62,14 @@ o.rebind("SUPER + SHIFT + P", "Пульт", "omarchy-shell pult toggle")
 ]
 ```
 
-`n` имя значка из папки `icons/marks`, `c` цвет плашки, `r` команда.
+`n` is an icon name from `icons/marks`, `c` the tile color, `r` the command.
 
-## Кто из агентов ждёт ответа
+## Seeing your Claude chats
 
-Пульт показывает чаты Claude Code: какие работают, а какие ждут тебя. Для этого Клод должен сообщать о себе. Добавь в `~/.claude/settings.json`:
+Claude has to report whether it's working or waiting. That takes a `hooks` section in `~/.claude/settings.json`. If the file already has settings, don't replace them, add this section next to the rest. The easiest way is to ask Claude: "add these hooks to my settings and leave everything else alone".
+
+<details>
+<summary>Show the hooks</summary>
 
 ```json
 {
@@ -64,26 +83,40 @@ o.rebind("SUPER + SHIFT + P", "Пульт", "omarchy-shell pult toggle")
 }
 ```
 
-За Кодексом пульт следит сам.
+</details>
 
-## Удаление
+Codex chats open on this computer show up without setup.
+
+## Update and remove
+
+In the `omapult` folder:
 
 ```sh
+git pull && ./install.sh
 ./uninstall.sh
 ```
 
-Свой список программ в `~/.config/pult` остаётся. Хуки из `~/.claude/settings.json` и клавишу из `bindings.lua` убери сам.
+Removing it brings back the previous font.
 
-## Подходит к нему
+Your app list in `~/.config/pult` stays. Remove the hooks from `~/.claude/settings.json` and the key from `bindings.lua` yourself.
 
-- [Тема «Пульт»](https://github.com/niteover/omarchy-pult-theme): те же цвета во всей системе
-- [Бровь](https://github.com/niteover/omarchy-brow): живой вырез камеры на MacBook
-- [Омари](https://github.com/niteover/omarchy-omari): голосовая помощница
+## If something is wrong
 
-[English](README.en.md)
+- **The panel doesn't open.** Run `omarchy restart shell`, then try `omarchy-shell pult toggle`.
+- **Limits are empty.** Omarchy itself collects them. Sign in to Claude Code or Codex and open the agents panel in Omarchy.
+- **A Claude chat is missing or never seems to wait.** The hooks aren't connected, see above. They only work in chats opened after the change.
+- **Anything else.** Open an [issue](https://github.com/niteover/omapult/issues) with your Omarchy version and a screenshot.
 
-## Лицензии
+## What leaves your computer
 
-Код: MIT. Шрифты: SIL OFL 1.1, «Pult» сделан из [M PLUS 1p](https://fonts.google.com/specimen/M+PLUS+1p), рядом лежит [Dela Gothic One](https://fonts.google.com/specimen/Dela+Gothic+One). Логотипы программ принадлежат их владельцам.
+Coordinates for the weather go to Open-Meteo. They come from Omarchy's weather settings, or, if those are empty, `geo.omarchy.org` works out a rough location. Chats and limits are read on your computer and go nowhere.
 
-Портрет Мари нарисован нейросетью (ChatGPT).
+## Goes well with
+
+- [Omapult theme](https://github.com/niteover/omarchy-omapult-theme): the same colors across the system
+- [Omabrow](https://github.com/niteover/omabrow): a live camera notch for MacBooks
+- [Omari](https://github.com/niteover/omarchy-omari): an assistant you can talk to or text
+
+## What it's made of
+
+The code is original, MIT. The Pult font is made from [M PLUS 1p](https://fonts.google.com/specimen/M+PLUS+1p) and the large digits are [Dela Gothic One](https://fonts.google.com/specimen/Dela+Gothic+One), both SIL OFL 1.1. Weather comes from [Open-Meteo](https://open-meteo.com). App logos belong to their owners. Mari's portrait was generated with ChatGPT.

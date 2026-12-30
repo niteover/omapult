@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Ui
+import "words.js" as W
 
 // Лимиты: логотип, верхняя шкала 5 часов, нижняя неделя. Щелчок открывает
 // окошко со шкалами и сменой аккаунта Кодекса.
@@ -68,7 +69,7 @@ BarWidget {
     var l = (d.limits || [])[i], ms = l && l.resetsAt ? new Date(l.resetsAt) - root.now : 0
     if (!(ms > 0)) return ""
     var m = Math.ceil(ms / 60000), h = Math.floor(m / 60), day = Math.floor(h / 24)
-    return day > 0 ? day + " д " + h % 24 + " ч" : h > 0 ? h + " ч " + m % 60 + " м" : m + " м"
+    return day > 0 ? W.f("dayHour", day, h % 24) : h > 0 ? W.f("hourM", h, m % 60) : W.f("m", m)
   }
   onPopupOpenChanged: if (popupOpen) now = new Date()
   IpcHandler { target: "limits"; function toggle(): void { root.toggle() } function close(): void { root.close() } }
@@ -101,8 +102,8 @@ BarWidget {
                 width: 36; height: 36; radius: 9; color: tile.modelData.c
                 Image { anchors.centerIn: parent; width: 26; height: 26; sourceSize: Qt.size(96, 96); source: "file://" + root.home + "/.local/share/pult/marks/" + tile.modelData.n + ".svg" }
               }
-              Text { visible: tile.index === 0; anchors { right: parent.right; rightMargin: 86; verticalCenter: parent.verticalCenter } text: "Израсходовано"; font.family: "Pult"; font.pixelSize: 13; color: "#acb6c0"; textFormat: Text.PlainText }
-              Text { visible: tile.index === 0; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: "До сброса"; font.family: "Pult"; font.pixelSize: 13; color: "#acb6c0"; textFormat: Text.PlainText }
+              Text { visible: tile.index === 0; anchors { right: parent.right; rightMargin: 86; verticalCenter: parent.verticalCenter } text: W.t("used"); font.family: "Pult"; font.pixelSize: 13; color: "#acb6c0"; textFormat: Text.PlainText }
+              Text { visible: tile.index === 0; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: W.t("reset"); font.family: "Pult"; font.pixelSize: 13; color: "#acb6c0"; textFormat: Text.PlainText }
               // Смена аккаунта: у каждого видно, сколько он израсходовал за 5 часов.
               Rectangle {
                 visible: tile.index === 1 && root.accounts(root.codex).length > 1
@@ -133,7 +134,7 @@ BarWidget {
               }
             }
             Repeater {
-              model: [{ t: "5 часов", x: tile.v.five }, { t: "Неделя", x: tile.v.week }]
+              model: [{ t: W.t("hours5"), x: tile.v.five }, { t: W.t("weekFull"), x: tile.v.week }]
               Item {
                 id: part
                 required property var modelData
