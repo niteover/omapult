@@ -99,10 +99,10 @@ Coordinates for the weather go to Open-Meteo. They come from Omarchy's weather s
 
 ## Goes well with
 
-- [Omaspaces](https://github.com/niteover/omaspaces): workspaces shown as app logos
+- [Omadesks](https://github.com/niteover/omadesks): workspaces shown as app logos
 - [Omapult theme](https://github.com/niteover/omarchy-omapult-theme): the same colors across the system
 - [Omabrow](https://github.com/niteover/omabrow): a live camera notch for MacBooks
-- [Omari](https://github.com/niteover/omarchy-omari): an assistant you can talk to or text
+- [Omamari](https://github.com/niteover/omamari): an assistant you can talk to or text
 
 ## What it's made of
 

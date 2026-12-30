@@ -99,10 +99,10 @@ omarchy plugin remove niteover.omapult
 
 ## Подходит к нему
 
-- [Omaspaces](https://github.com/niteover/omaspaces): рабочие столы логотипами программ
+- [Omadesks](https://github.com/niteover/omadesks): рабочие столы логотипами программ
 - [Тема Omapult](https://github.com/niteover/omarchy-omapult-theme): те же цвета во всей системе
 - [Omabrow](https://github.com/niteover/omabrow): живой вырез камеры на MacBook
-- [Омари](https://github.com/niteover/omarchy-omari): помощница, с которой можно говорить и переписываться
+- [Omamari](https://github.com/niteover/omamari): помощница, с которой можно говорить и переписываться
 
 ## Из чего сделан
 
