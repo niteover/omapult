@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "niteover.pult",
+  "name": "Пульт",
+  "version": "1.0.0",
+  "author": "niteover",
+  "description": "Пульт по клавише: часы, музыка, лимиты, агенты, связь, программы. Заодно ставит шрифт оболочки.",
+  "kinds": ["overlay"],
+  "keepLoaded": true,
+  "entryPoints": { "overlay": "Pult.qml" }
+}

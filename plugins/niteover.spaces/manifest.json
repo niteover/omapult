@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1, "id": "niteover.spaces", "name": "Столы", "version": "1.0.0", "author": "niteover", "description": "Столы логотипами открытых программ",
+  "kinds": ["bar-widget"], "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Столы", "description": "Столы логотипами открытых программ", "category": "Пульт", "allowMultiple": false, "defaultSection": "left" }
+}

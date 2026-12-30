@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Хук Claude Code: pult-agent-hook work|wait|end."""
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+
+def origin():
+    pid = os.getppid()
+    chain = []
+    matches = []
+    while pid > 1:
+        try:
+            proc = Path(f'/proc/{pid}')
+            fields = (proc / 'stat').read_text().rsplit(')', 1)[1].split()
+            command = (proc / 'cmdline').read_bytes().split(b'\0', 1)[0].lower()
+        except (OSError, ValueError):
+            break
+        pair = pid, fields[19]
+        chain.append(pair)
+        if b'claude' in command:
+            matches.append(pair)
+        pid = int(fields[1])
+
+    if not chain:
+        return {}
+    pid, start = (matches or chain)[0]
+    window = ''
+    try:
+        result = subprocess.run(['hyprctl', 'clients', '-j'], capture_output=True, text=True, timeout=2, check=True)
+        windows = {client['pid']: client['address'] for client in json.loads(result.stdout)}
+        window = next((windows[p] for p, _ in chain if p in windows), '')
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
+        pass
+    return {'pid': pid, 'pidStart': start, 'window': window}
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in ('work', 'wait', 'end'):
+        return
+    mode = sys.argv[1]
+    event = json.load(sys.stdin)
+    sid = event.get('session_id') if isinstance(event, dict) else None
+    if not isinstance(sid, str) or not re.fullmatch(r'[A-Za-z0-9-]{1,64}', sid):
+        return
+    directory = Path.home() / '.local/state/pult/agents'
+    directory.mkdir(parents=True, exist_ok=True)
+    file = directory / (sid + '.json')
+    with (directory / '.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if mode == 'end':
+            file.unlink(missing_ok=True)
+            return
+        try:
+            old = json.loads(file.read_text())
+        except (OSError, ValueError):
+            old = {}
+        if not isinstance(old, dict):
+            old = {}
+        at = old.get('at')
+        if old.get('pidStart') and old.get('state') == mode and isinstance(at, (int, float)) and 0 <= time.time() - at < 600:
+            return
+        if not old.get('pidStart'):
+            old.update(origin())
+        name = event.get('cwd') or old.get('name') or ''
+        old.update(state=mode, at=time.time(), name=os.path.basename(str(name)))
+        tmp = file.with_suffix('.json.new')
+        tmp.write_text(json.dumps(old))
+        os.replace(tmp, file)
+        (directory / 'changed').write_text(str(time.time()))  # знак панели: пересчитать
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError):
+        pass  # Ошибка индикатора не должна прерывать работу Claude Code.
