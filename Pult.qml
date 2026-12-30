@@ -36,14 +36,14 @@ Item {
 
   // ---- вызов
   function open(payload) {
-    root.stage = 0; root.opened = true
+    root.stage = 0; root.opened = true; root.dropQuestion()
     root.refresh()
     rise.restart()
     Qt.callLater(function() { if (root.opened) { keys.forceActiveFocus(); if (!root.current) root.current = firstApp } })
   }
-  function close() { root.opened = false }
+  function close() { root.opened = false; root.dropQuestion() }
   function dismiss() {
-    root.opened = false
+    root.opened = false; root.dropQuestion()
     if (root.shell && typeof root.shell.hide === "function") root.shell.hide("niteover.omapult")
   }
   function toggle() { if (root.opened) dismiss(); else open("{}") }
@@ -57,6 +57,19 @@ Item {
     NumberAnimation { target: root; property: "rising"; from: 0; to: 1; duration: Style.duration(240); easing.type: Easing.OutQuint }
     NumberAnimation { target: root; property: "stage"; from: 0; to: 30; duration: Style.duration(180) }
   }
+
+  // ---- погода: место уходит чужому сервису, поэтому сначала спрашиваем
+  property bool asking: false
+  function dropQuestion() { if (root.asking) { root.asking = false; root.current = clock } }
+  readonly property string statusTool: Qt.resolvedUrl("bin/status").toString().replace("file://", "")
+  function weather(on) {
+    root.asking = false; root.current = clock
+    var next = Object.assign({}, root.status, { weatherChoice: on ? "on" : "off" })
+    if (!on) delete next.weather
+    root.status = next
+    weatherSet.exec([root.statusTool, "weather", on ? "on" : "off"])
+  }
+  Process { id: weatherSet; onExited: statusFile.reload() }
 
   // ---- выбор стрелками: ближайшая плашка в ту сторону
   property var spots: []
@@ -168,6 +181,7 @@ Item {
     function open(): void { root.open("{}") }
     function close(): void { root.dismiss() }
     function back(): string { return root.back() }
+    function weather(choice: string): string { if (choice !== "on" && choice !== "off") return "on | off"; root.weather(choice === "on"); return "ok" }
     function key(name: string): void { keys.act(name) }
     function state(): string { return JSON.stringify({ opened: root.opened, current: root.current ? root.current.objectName : "", link: root.status.link, agents: root.agents.length, waiting: root.waiting, spots: root.spots.length }) }
   }
@@ -212,7 +226,7 @@ Item {
       function act(n) {
         if (n === "left") root.go(-1, 0); else if (n === "right") root.go(1, 0)
         else if (n === "up") root.go(0, -1); else if (n === "down") root.go(0, 1)
-        else if (n === "enter") { if (root.current) root.current.press() }
+        else if (n === "enter") { if (root.current && root.current.visible && root.current.usable) root.current.press() }
         else if (n === "space") { if (root.player) root.player.togglePlaying() }
         else if (n === "esc") root.dismiss()
       }
@@ -220,6 +234,8 @@ Item {
         var m = {}; m[Qt.Key_Left] = "left"; m[Qt.Key_Right] = "right"; m[Qt.Key_Up] = "up"; m[Qt.Key_Down] = "down"
         m[Qt.Key_Return] = "enter"; m[Qt.Key_Enter] = "enter"; m[Qt.Key_Space] = "space"; m[Qt.Key_Escape] = "esc"
         if (e.key === Qt.Key_Tab) { root.go(1, 0); e.accepted = true; return }
+        // Удержанный Enter не должен сам ответить на вопрос.
+        if (e.isAutoRepeat && (m[e.key] === "enter" || m[e.key] === "space")) { e.accepted = true; return }
         if (m[e.key]) { act(m[e.key]); e.accepted = true }
       }
     }
@@ -337,16 +353,40 @@ Item {
         deck: root; order: 8; objectName: "clock"
         x: 316; y: 52; width: 436; height: 236; radius: 18
         color: sel ? root.cobalt : root.plate
-        Big { x: 18; y: 15; text: ("0" + root.now.getHours()).slice(-2) + ":" + ("0" + root.now.getMinutes()).slice(-2); font.pixelSize: 104; font.letterSpacing: -4; color: root.bone }
-        Text { x: 22; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; text: W.date(root.now, "day"); textFormat: Text.PlainText; font.family: "Pult"; font.pixelSize: 22; color: root.bone }
+        Big { visible: !root.asking; x: 18; y: 15; text: ("0" + root.now.getHours()).slice(-2) + ":" + ("0" + root.now.getMinutes()).slice(-2); font.pixelSize: 104; font.letterSpacing: -4; color: root.bone }
+        Text { visible: !root.asking; x: 22; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; text: W.date(root.now, "day"); textFormat: Text.PlainText; font.family: "Pult"; font.pixelSize: 22; color: root.bone }
         Row {
           anchors { right: parent.right; bottom: parent.bottom; rightMargin: 22; bottomMargin: 18 }
-          spacing: 10; visible: !!root.status.weather
+          spacing: 10; visible: !!root.status.weather && !root.asking
           Text { text: icons.weather(root.status.weather); font.family: "Pult"; font.pixelSize: 28; color: root.bone; anchors.verticalCenter: parent.verticalCenter }
           Text { text: root.status.weather ? (root.status.weather.t > 0 ? "" : root.status.weather.t < 0 ? "−" : "") + Math.abs(root.status.weather.t) + "°" : ""; font.family: "Pult"; font.pixelSize: 22; color: root.bone; anchors.verticalCenter: parent.verticalCenter }
         }
-        onHit: { root.dismiss(); Quickshell.execDetached(["omarchy-shell", "omarchy.clock", "open"]) }
+        onHit: { if (root.asking) { root.dropQuestion(); return } root.dismiss(); Quickshell.execDetached(["omarchy-shell", "omarchy.clock", "open"]) }
       }
+
+      // погода: кнопка, пока не ответили, и сам вопрос на месте часов
+      component Pill: Spot {
+        property alias label: words.text
+        deck: root; usable: visible
+        width: words.implicitWidth + 32; height: 42; radius: 12
+        color: sel ? root.cobalt : "#33333d"
+        Text { id: words; anchors.centerIn: parent; textFormat: Text.PlainText; font.family: "Pult"; font.bold: true; font.pixelSize: 15; color: root.bone }
+      }
+      Pill {
+        objectName: "weather"; order: 9
+        visible: root.status.weatherChoice === "ask" && !root.asking
+        x: 752 - 16 - width; y: 288 - 14 - height
+        label: W.t("weatherShow")
+        onHit: { root.asking = true; root.current = weatherYes }
+      }
+      Column {
+        visible: root.asking
+        x: 338; y: 72; width: 392; spacing: 10
+        Text { width: parent.width; text: W.t("weatherAsk"); textFormat: Text.PlainText; wrapMode: Text.Wrap; font.family: "Pult"; font.bold: true; font.pixelSize: 24; color: root.bone }
+        Text { width: parent.width; text: W.t("weatherWhy"); textFormat: Text.PlainText; wrapMode: Text.Wrap; font.family: "Pult"; font.pixelSize: 16; lineHeight: 1.1; color: root.bone }
+      }
+      Pill { id: weatherYes; objectName: "weather-yes"; order: 9; visible: root.asking; x: 338; y: 288 - 18 - height; label: W.t("weatherYes"); onHit: root.weather(true) }
+      Pill { objectName: "weather-no"; order: 9; visible: root.asking; x: weatherYes.x + weatherYes.width + 10; y: weatherYes.y; label: W.t("no"); onHit: root.weather(false) }
 
       // лимиты: шкала и число про одно и то же, сколько израсходовано
       Repeater {

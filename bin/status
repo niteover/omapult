@@ -5,6 +5,7 @@ import json
 import math
 import os
 import socket
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -49,6 +50,22 @@ def age(now, timestamp):
     return math.inf
 
 
+def weather_choice(home):
+    """True и False: человек ответил. None: ещё не спрашивали, значит, нельзя."""
+    choice = read_object(home / '.config/omapult/settings.json').get('weather')
+    return choice if isinstance(choice, bool) else None
+
+
+def choose_weather(home, choice):
+    file = home / '.config/omapult/settings.json'
+    file.parent.mkdir(parents=True, exist_ok=True)
+    with (file.parent / 'settings.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        tmp = file.with_suffix('.new')
+        tmp.write_text(json.dumps({**read_object(file), 'weather': choice}, indent=2) + '\n')
+        os.replace(tmp, file)
+
+
 def update_weather(state, net, home, save):
     now = time.time()
     weather = state.get('weather')
@@ -64,6 +81,9 @@ def update_weather(state, net, home, save):
             lat, lon = coordinates(read_object(home / '.local/state/omarchy/settings/weather.json'))
         except (ValueError, TypeError):
             lat, lon = coordinates(get_json('https://geo.omarchy.org/'))
+        # Пока узнавали место, могли передумать.
+        if weather_choice(home) is not True:
+            return
         forecast = get_json(f'https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}'
                             '&current=temperature_2m,weather_code,is_day')['current']
         state['weather'] = {'at': time.time(), 't': round(forecast['temperature_2m']),
@@ -96,14 +116,14 @@ def reap_agents(directory):
                 file.unlink(missing_ok=True)
 
 
-def main():
+def main(wait=False):
     home = Path.home()
     directory = home / '.local/state/omapult'
     directory.mkdir(parents=True, exist_ok=True)
     file = directory / 'status.json'
     with (directory / 'status.lock').open('a') as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(lock, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
         except BlockingIOError:
             return
 
@@ -114,12 +134,28 @@ def main():
             tmp.write_text(json.dumps(state))
             os.replace(tmp, file)
 
-        net = tcp('1.1.1.1', 443, 2) or tcp('9.9.9.9', 443, 2) or tcp('api.open-meteo.com', 443, 2)
+        # Без согласия к сервису погоды не обращаемся вовсе и прежнюю погоду не держим.
+        choice = weather_choice(home)
+        state['weatherChoice'] = {True: 'on', False: 'off', None: 'ask'}[choice]
+        if choice is not True:
+            state.pop('weather', None)
+            state.pop('weatherTriedAt', None)
+        net = tcp('1.1.1.1', 443, 2) or tcp('9.9.9.9', 443, 2) or (choice is True and tcp('api.open-meteo.com', 443, 2))
         state['link'] = 'ok' if net else 'nonet'
         reap_agents(directory / 'agents')
-        update_weather(state, net, home, save)
+        if weather_choice(home) is True:
+            update_weather(state, net, home, save)
+            if weather_choice(home) is not True:
+                state.pop('weather', None)
+                state['weatherChoice'] = 'off'
         save()
 
 
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) == 1:
+        main()
+    elif sys.argv[1:] in (['weather', 'on'], ['weather', 'off']):
+        choose_weather(Path.home(), sys.argv[2] == 'on')
+        main(wait=True)
+    else:
+        sys.exit('usage: status [weather on|off]')

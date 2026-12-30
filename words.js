@@ -14,7 +14,12 @@ var words = {
   "h5": {"ru": "5 ч", "en": "5 h", "de": "5 h", "es": "5 h", "fr": "5 h", "pt-BR": "5 h", "zh-CN": "5时", "ja": "5h"},
   "d7": {"ru": "7 д", "en": "7 d", "de": "7 T.", "es": "7 d", "fr": "7 j", "pt-BR": "7 d", "zh-CN": "7天", "ja": "7日"},
   "silence": {"ru": "Тишина", "en": "Silence", "de": "Stille", "es": "Silencio", "fr": "Silence", "pt-BR": "Silêncio", "zh-CN": "静音", "ja": "静寂"},
-  "noNet": {"ru": "Нет интернета", "en": "No internet", "de": "Kein Internet", "es": "Sin internet", "fr": "Pas d'internet", "pt-BR": "Sem internet", "zh-CN": "无网络", "ja": "オフライン"}
+  "noNet": {"ru": "Нет интернета", "en": "No internet", "de": "Kein Internet", "es": "Sin internet", "fr": "Pas d'internet", "pt-BR": "Sem internet", "zh-CN": "无网络", "ja": "オフライン"},
+  "weatherShow": {"ru": "Показать погоду", "en": "Show weather", "de": "Wetter anzeigen", "es": "Mostrar el tiempo", "fr": "Afficher la météo", "pt-BR": "Mostrar o tempo", "zh-CN": "显示天气", "ja": "天気を表示"},
+  "weatherAsk": {"ru": "Показывать погоду?", "en": "Show the weather?", "de": "Wetter anzeigen?", "es": "¿Mostrar el tiempo?", "fr": "Afficher la météo ?", "pt-BR": "Mostrar o tempo?", "zh-CN": "显示天气吗？", "ja": "天気を表示しますか？"},
+  "weatherWhy": {"ru": "Твоё место уйдёт в Open-Meteo. Если оно не задано в Omarchy, его примерно определит по IP сайт geo.omarchy.org.", "en": "Your location goes to Open-Meteo. If none is set in Omarchy, geo.omarchy.org works out a rough one from your IP address.", "de": "Dein Standort geht an Open-Meteo. Ist in Omarchy keiner eingestellt, schätzt ihn geo.omarchy.org anhand deiner IP-Adresse.", "es": "Tu ubicación se envía a Open-Meteo. Si no hay ninguna en Omarchy, geo.omarchy.org la estima a partir de tu dirección IP.", "fr": "Ta position est envoyée à Open-Meteo. Si aucune n'est définie dans Omarchy, geo.omarchy.org l'estime à partir de ton adresse IP.", "pt-BR": "Sua localização vai para o Open-Meteo. Se não houver uma no Omarchy, geo.omarchy.org a estima pelo seu endereço IP.", "zh-CN": "你的位置会发送给 Open-Meteo。如果 Omarchy 中没有设置位置，geo.omarchy.org 会根据 IP 地址估算。", "ja": "位置情報は Open-Meteo に送信されます。Omarchy で未設定の場合は、geo.omarchy.org が IP アドレスからおおよその位置を推定します。"},
+  "weatherYes": {"ru": "Да, показывать", "en": "Yes, show it", "de": "Ja, anzeigen", "es": "Sí, mostrar", "fr": "Oui, afficher", "pt-BR": "Sim, mostrar", "zh-CN": "是，显示", "ja": "はい、表示する"},
+  "no": {"ru": "Нет", "en": "No", "de": "Nein", "es": "No", "fr": "Non", "pt-BR": "Não", "zh-CN": "否", "ja": "いいえ"}
 }
 var dates = {
   "ru": { full: "dddd, d MMMM", day: "d MMMM", title: "MMMM yyyy" },

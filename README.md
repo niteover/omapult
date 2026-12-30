@@ -10,7 +10,7 @@ One key opens a panel with the time, weather, music and your Claude and Codex li
 
 - **Numbers on the left** are workspaces: press one to go there.
 - **On the portrait** are your Claude and Codex chats. An orange one is waiting for you, press it to jump straight in.
-- **Clock and weather**, with music below: a click pauses it.
+- **Clock**, and the weather if you turn it on, with music below: a click pauses it.
 - **Limits**: how much of the 5-hour and weekly limits you've used.
 - **Twelve apps at the bottom**, which you can replace with your own.
 - **Battery** along the top.
@@ -84,7 +84,7 @@ omarchy plugin update niteover.omapult
 omarchy plugin remove niteover.omapult
 ```
 
-Your app list in `~/.config/omapult` stays. Remove the hooks from `~/.claude/settings.json` and the key from `bindings.lua` yourself.
+Your app list and settings in `~/.config/omapult` stay. Remove the hooks from `~/.claude/settings.json` and the key from `bindings.lua` yourself.
 
 ## If something is wrong
 
@@ -95,7 +95,9 @@ Your app list in `~/.config/omapult` stays. Remove the hooks from `~/.claude/set
 
 ## What leaves your computer
 
-Coordinates for the weather go to Open-Meteo. They come from Omarchy's weather settings, or, if those are empty, `geo.omarchy.org` works out a rough location. To see whether you're online it connects to `1.1.1.1` and, if that fails, `9.9.9.9`. Chats and limits are read on your computer and go nowhere.
+The weather is off until you press **Show weather** on the clock and agree. After that your coordinates go to Open-Meteo. They come from Omarchy's weather settings, or, if those are empty, `geo.omarchy.org` works out a rough location from your IP address. To change your mind: `omarchy-shell omapult weather off` (or `on`). The answer is kept in `~/.config/omapult/settings.json`.
+
+To see whether you're online it connects to `1.1.1.1` and, if that fails, `9.9.9.9`; with the weather on, then also `api.open-meteo.com`. Chats and limits are read on your computer and go nowhere.
 
 ## Goes well with
 
