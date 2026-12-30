@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "niteover.omapult",
+  "name": "Omapult",
+  "version": "2.0.0",
+  "author": "niteover",
+  "license": "MIT",
+  "description": "A control deck on one key: clock, music, apps, workspaces, Claude and Codex limits",
+  "repository": "https://github.com/niteover/omapult",
+  "kinds": [
+    "overlay",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "Pult.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Omapult limits",
+    "description": "Claude and Codex limits, and how many chats wait for you",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

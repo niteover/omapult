@@ -10,10 +10,14 @@ import "words.js" as W
 // Метка у Клода: сколько сессий закончили и ждут человека.
 BarWidget {
   id: root
-  moduleName: "niteover.limits"
+  moduleName: "niteover.omapult"
   implicitWidth: row.implicitWidth + 22   // воздух справа, чтобы не липли к значкам
   implicitHeight: barSize
   readonly property string home: Quickshell.env("HOME")
+  readonly property string marks: Qt.resolvedUrl("icons/marks/").toString()
+  FontLoader { source: Qt.resolvedUrl("fonts/Pult-Regular.ttf") }
+  FontLoader { source: Qt.resolvedUrl("fonts/Pult-Bold.ttf") }
+  FontLoader { source: Qt.resolvedUrl("fonts/DelaGothicOne-Regular.ttf") }
   property var claude: ({})
   property var codex: ({})
   property var chats: ({})   // кто → { open, wait, work }: сколько чатов открыто, ждут ответа, работают
@@ -34,7 +38,7 @@ BarWidget {
   FileView { path: root.home + "/.local/state/omarchy/agents/usage/claude.json"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoaded: { root.claude = root.parse(text(), {}); root.now = new Date() } }
   FileView { path: root.home + "/.local/state/omarchy/agents/usage/codex.json"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoaded: { root.codex = root.parse(text(), {}); root.now = new Date() } }
   // Хук Клода отмечается здесь при каждой смене «работает / ждёт»: не ждём опроса.
-  FileView { path: root.home + "/.local/state/pult/agents/changed"; watchChanges: true; printErrors: false; onFileChanged: { reload(); if (!count.running) count.running = true } }
+  FileView { path: root.home + "/.local/state/omapult/agents/changed"; watchChanges: true; printErrors: false; onFileChanged: { reload(); if (!count.running) count.running = true } }
   Process {
     id: count
     command: ["bash", Qt.resolvedUrl("chats.sh").toString().replace("file://", "")]
@@ -72,7 +76,7 @@ BarWidget {
     return day > 0 ? W.f("dayHour", day, h % 24) : h > 0 ? W.f("hourM", h, m % 60) : W.f("m", m)
   }
   onPopupOpenChanged: if (popupOpen) now = new Date()
-  IpcHandler { target: "limits"; function toggle(): void { root.toggle() } function close(): void { root.close() } }
+  IpcHandler { target: "omapult-limits"; function toggle(): void { root.toggle() } function close(): void { root.close() } }
 
   PopupCard {
     id: popup
@@ -100,7 +104,7 @@ BarWidget {
               width: parent.width; height: 36
               Rectangle {
                 width: 36; height: 36; radius: 9; color: tile.modelData.c
-                Image { anchors.centerIn: parent; width: 26; height: 26; sourceSize: Qt.size(96, 96); source: "file://" + root.home + "/.local/share/pult/marks/" + tile.modelData.n + ".svg" }
+                Image { anchors.centerIn: parent; width: 26; height: 26; sourceSize: Qt.size(96, 96); source: root.marks + tile.modelData.n + ".svg" }
               }
               Text { visible: tile.index === 0; anchors { right: parent.right; rightMargin: 86; verticalCenter: parent.verticalCenter } text: W.t("used"); font.family: "Pult"; font.pixelSize: 13; color: "#acb6c0"; textFormat: Text.PlainText }
               Text { visible: tile.index === 0; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: W.t("reset"); font.family: "Pult"; font.pixelSize: 13; color: "#acb6c0"; textFormat: Text.PlainText }
@@ -171,7 +175,7 @@ BarWidget {
           id: body
           z: 1   // цифра ловит нажатие раньше, чем вся плашка
           anchors.centerIn: parent; spacing: 6
-          Mark { anchors.verticalCenter: parent.verticalCenter; tint: cell.modelData.c; flip: cell.modelData.n === "codex"; busy: cell.chat.work > 0; source: "file://" + root.home + "/.local/share/pult/marks/" + cell.modelData.n + ".svg" }
+          Mark { anchors.verticalCenter: parent.verticalCenter; tint: cell.modelData.c; flip: cell.modelData.n === "codex"; busy: cell.chat.work > 0; source: root.marks + cell.modelData.n + ".svg" }
           Rectangle {
             visible: cell.chat.open > 0; anchors.verticalCenter: parent.verticalCenter
             width: Math.max(18, n.implicitWidth + 10); height: 18; radius: 5; color: go.containsMouse ? "#f1ece0" : cell.chat.wait > 0 ? "#ff7a3d" : "#2b2b34"

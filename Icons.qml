@@ -6,12 +6,13 @@ import Quickshell.Hyprland
 // Окно → логотип, погода → значок.
 QtObject {
   id: root
+  readonly property string here: decodeURIComponent(Qt.resolvedUrl(".").toString().replace("file://", ""))
   property var map: ({})
   property FileView file: FileView {
-    path: Quickshell.env("HOME") + "/.local/share/pult/icons.json"
+    path: root.here + "icons/icons.json"
     printErrors: false; watchChanges: true
     onFileChanged: reload()
-    onLoaded: { try { root.map = JSON.parse(text()) } catch (e) { root.map = ({}) } }
+    onLoaded: { try { var m = JSON.parse(text()); for (var k in m) m[k] = root.here + "icons/" + m[k]; root.map = m } catch (e) { root.map = ({}) } }
   }
   // Адрес окна → "claude" | "codex" по запущенной в нём программе (agents.sh).
   property var agents: ({})
@@ -37,12 +38,13 @@ QtObject {
     var c = String(cls || "").toLowerCase(), t = String(title || "")
     var who = agents[String(address || "").replace(/^0x/, "")]
     if (who) return map[who]
-    if (/^[✳✶✻✽✢·◐◑◒◓⠂⠐⠁⠈] /.test(t) || /claude/i.test(t)) return map["claude"]
-    if (/codex/i.test(t)) return map["codex"]
+    var term = /foot|alacritty|kitty|ghostty|wezterm|terminal|omarchy|claude|codex/.test(c)
+    if (term && (/^[✳✶✻✽✢·◐◑◒◓⠂⠐⠁⠈] /.test(t) || /claude/i.test(t))) return map["claude"]
+    if (term && /codex/i.test(t)) return map["codex"]
     if (/cliamp/i.test(c + t)) return map["cliamp"] || map["ytmusic"]
     var web = c.match(/^(?:chrome|helium|chromium)-+(.+?)(?:__|-default)/)
     if (web) {
-      var W = { "youtube": "youtube", "x.com": "x", "discord": "omarchy-discord", "whatsapp": "whatsapp", "music.apple": "apple-music", "twitch": "twitch" }
+      var W = { "claude.ai": "claude", "youtube": "youtube", "x.com": "x", "discord": "omarchy-discord", "whatsapp": "whatsapp", "music.apple": "apple-music", "twitch": "twitch" }
       for (var k in W) if (web[1].indexOf(k) >= 0) return map[W[k]]
     }
     return map[c] || map[c.split(".").pop()] || map["application-x-executable"] || ""

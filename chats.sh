@@ -5,7 +5,7 @@
 # Но «работает» считаем и с карманом: от этого крутится логотип (30.12).
 # С ключом list: по строке на чат, «claude 1234 wait».
 # Клод отмечается сам (pult-agent-hook), у Кодекса смотрим последнюю отметку в его журнале.
-A=$HOME/.local/state/pult/agents
+A=$HOME/.local/state/omapult/agents
 ps -eo pid=,ppid=,tty=,comm=,args= | awk '
   {c[$1]=$4; p[$1]=$2; t[$1]=$3; if ($5 ~ /\/karman$/ || ($5 ~ /python[0-9.]*$/ && $6 ~ /\/karman$/)) k[$1]=1}
   function pocket(i, n) { for (n=0; i>1 && n<20; n++) { if (i in k) return 1; i=p[i] } return 0 }

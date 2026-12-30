@@ -28,11 +28,11 @@ Item {
   readonly property color track: "#36383f"
   readonly property string big: "Dela Gothic One"
   readonly property string home: Quickshell.env("HOME")
-  readonly property string share: home + "/.local/share/pult"
+  readonly property string share: decodeURIComponent(Qt.resolvedUrl("icons").toString().replace("file://", ""))
+  FontLoader { source: Qt.resolvedUrl("fonts/Pult-Regular.ttf") }
+  FontLoader { source: Qt.resolvedUrl("fonts/Pult-Bold.ttf") }
+  FontLoader { source: Qt.resolvedUrl("fonts/DelaGothicOne-Regular.ttf") }
 
-  // Шрифт всей оболочки: окошки берут Style.fontFamily, другого пути сменить его нет.
-  Component.onCompleted: Style.fontFamily = "Pult"
-  Component.onDestruction: Style.fontFamily = "monospace"
 
   // ---- вызов
   function open(payload) {
@@ -44,7 +44,7 @@ Item {
   function close() { root.opened = false }
   function dismiss() {
     root.opened = false
-    if (root.shell && typeof root.shell.hide === "function") root.shell.hide("niteover.pult")
+    if (root.shell && typeof root.shell.hide === "function") root.shell.hide("niteover.omapult")
   }
   function toggle() { if (root.opened) dismiss(); else open("{}") }
   function run(cmd) { root.dismiss(); Quickshell.execDetached(cmd) }
@@ -115,8 +115,8 @@ Item {
   Timer { interval: 1000; repeat: true; running: root.opened; onTriggered: root.now = new Date() }
   Timer { interval: 5000; repeat: true; running: root.opened; onTriggered: if (!agentList.running) agentList.running = true }
   Timer { interval: 60000; repeat: true; running: true; onTriggered: stat.running = true }
-  Process { id: stat; running: true; command: ["timeout", "-k", "2s", "25s", root.home + "/.local/bin/pult-status"]; onExited: statusFile.reload() }
-  FileView { id: statusFile; path: root.home + "/.local/state/pult/status.json"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoadFailed: root.status = ({}); onLoaded: root.status = root.parse(text(), {}) }
+  Process { id: stat; running: true; command: ["timeout", "-k", "2s", "25s", Qt.resolvedUrl("bin/status").toString().replace("file://", "")]; onExited: statusFile.reload() }
+  FileView { id: statusFile; path: root.home + "/.local/state/omapult/status.json"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoadFailed: root.status = ({}); onLoaded: root.status = root.parse(text(), {}) }
   FileView { id: claudeFile; path: root.home + "/.local/state/omarchy/agents/usage/claude.json"; printErrors: false; onLoaded: root.claude = root.parse(text(), {}) }
   FileView { id: codexFile; path: root.home + "/.local/state/omarchy/agents/usage/codex.json"; printErrors: false; onLoaded: root.codex = root.parse(text(), {}) }
   FileView {
@@ -163,7 +163,7 @@ Item {
     if (/^0x[0-9a-f]+$/.test(agent.window || "")) Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + agent.window + "\" })")
   }
   IpcHandler {
-    target: "pult"
+    target: "omapult"
     function toggle(): void { root.toggle() }
     function open(): void { root.open("{}") }
     function close(): void { root.dismiss() }
@@ -179,9 +179,9 @@ Item {
     renderType: Text.NativeRendering
   }
 
-  // Свой набор: ~/.config/pult/apps.json, такой же список. Имена n: файлы из icons/marks.
+  // Свой набор: ~/.config/omapult/apps.json, такой же список. Имена n: файлы из icons/marks.
   property var ownApps: []
-  FileView { path: root.home + "/.config/pult/apps.json"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoadFailed: root.ownApps = []; onLoaded: root.ownApps = root.parse(text(), []).filter(function(a) { return a && a.n && a.c && a.r }).slice(0, 12) }
+  FileView { path: root.home + "/.config/omapult/apps.json"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoadFailed: root.ownApps = []; onLoaded: root.ownApps = root.parse(text(), []).filter(function(a) { return a && a.n && a.c && a.r }).slice(0, 12) }
   readonly property var apps: ownApps.length ? ownApps : [
     { n: "foot", c: "#f1ece0", r: ["omarchy-launch-terminal"] },
     { n: "helium", c: "#7d92ff", r: ["omarchy-launch-or-focus", "helium", "helium-browser"] },
@@ -200,7 +200,7 @@ Item {
   OverlayWindow {
     id: win
     shown: root.opened
-    WlrLayershell.namespace: "niteover-pult"
+    WlrLayershell.namespace: "niteover-omapult"
 
     Rectangle { anchors.fill: parent; color: "#000000"; opacity: .55 }
     MouseArea { anchors.fill: parent; onClicked: root.dismiss() }
@@ -385,7 +385,7 @@ Item {
               }
             }
           }
-          onHit: { root.dismiss(); Quickshell.execDetached(["omarchy-shell", "limits", "toggle"]) }
+          onHit: { root.dismiss(); Quickshell.execDetached(["omarchy-shell", "omapult-limits", "toggle"]) }
         }
       }
 

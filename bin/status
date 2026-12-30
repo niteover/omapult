@@ -98,7 +98,7 @@ def reap_agents(directory):
 
 def main():
     home = Path.home()
-    directory = home / '.local/state/pult'
+    directory = home / '.local/state/omapult'
     directory.mkdir(parents=True, exist_ok=True)
     file = directory / 'status.json'
     with (directory / 'status.lock').open('a') as lock:
@@ -114,7 +114,7 @@ def main():
             tmp.write_text(json.dumps(state))
             os.replace(tmp, file)
 
-        net = tcp('1.1.1.1', 443, 2) or tcp('9.9.9.9', 443, 2)
+        net = tcp('1.1.1.1', 443, 2) or tcp('9.9.9.9', 443, 2) or tcp('api.open-meteo.com', 443, 2)
         state['link'] = 'ok' if net else 'nonet'
         reap_agents(directory / 'agents')
         update_weather(state, net, home, save)

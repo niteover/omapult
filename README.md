@@ -17,43 +17,33 @@ One key opens a panel with the time, weather, music and your Claude and Codex li
 
 Move with the arrows and Tab, open with Enter, close with Esc. The mouse works too.
 
-## What it adds to the top bar
+## On the top bar
 
-### Spaces
-
-Workspaces show the logos of open apps instead of numbers, so you can see what is where. The orange mark is the workspace you're on, the red one is where something wants you.
-
-<img src="assets/en/spaces.webp" width="480" alt="Workspaces shown as app logos">
-
-### Limits
-
-Click to see how much is left and when it resets.
+A small button with your Claude and Codex limits. Click it to see how much is left and when it resets.
 
 <img src="assets/en/limits.webp" width="480" alt="The Claude and Codex limits popup">
 
 ## Install
 
 ```sh
-git clone https://github.com/niteover/omapult
-cd omapult
-./install.sh
+omarchy plugin add https://github.com/niteover/omapult.git --enable
 ```
 
-It needs Omarchy 4 (tested on 4.6), `jq` and `python3`.
+It needs Omarchy 4 (tested on 4.6), `jq` and `python3`. Fonts and icons are inside the plugin, your system font stays as it is.
 
-The installer adds the panel, spaces and limits, changes the shell font to Pult and restarts the shell. Check that it worked: `omarchy-shell pult toggle`.
+Check that it worked: `omarchy-shell omapult toggle`.
 
 Add the key yourself in `~/.config/hypr/bindings.lua`:
 
 ```lua
-o.rebind("SUPER + SHIFT + P", "Omapult", "omarchy-shell pult toggle")
+o.rebind("SUPER + SHIFT + P", "Omapult", "omarchy-shell omapult toggle")
 ```
 
 The language follows Omarchy: English, Russian, German, Spanish, French, Portuguese, Chinese and Japanese. Any other language gets English.
 
 ## Your own apps
 
-The list is `~/.config/pult/apps.json`, up to 12. Without that file you get the set in the picture.
+The list is `~/.config/omapult/apps.json`, up to 12. Without that file you get the set in the picture.
 
 ```json
 [
@@ -74,11 +64,11 @@ Claude has to report whether it's working or waiting. That takes a `hooks` secti
 ```json
 {
   "hooks": {
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "~/.local/bin/pult-agent-hook work" }] }],
-    "PreToolUse": [{ "hooks": [{ "type": "command", "command": "~/.local/bin/pult-agent-hook work" }] }],
-    "Notification": [{ "hooks": [{ "type": "command", "command": "~/.local/bin/pult-agent-hook wait" }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "~/.local/bin/pult-agent-hook wait" }] }],
-    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "~/.local/bin/pult-agent-hook end" }] }]
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/niteover.omapult/bin/agent-hook work" }] }],
+    "PreToolUse": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/niteover.omapult/bin/agent-hook work" }] }],
+    "Notification": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/niteover.omapult/bin/agent-hook wait" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/niteover.omapult/bin/agent-hook wait" }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/niteover.omapult/bin/agent-hook end" }] }]
   }
 }
 ```
@@ -89,30 +79,27 @@ Codex chats open on this computer show up without setup.
 
 ## Update and remove
 
-In the `omapult` folder:
-
 ```sh
-git pull && ./install.sh
-./uninstall.sh
+omarchy plugin update niteover.omapult
+omarchy plugin remove niteover.omapult
 ```
 
-Removing it brings back the previous font.
-
-Your app list in `~/.config/pult` stays. Remove the hooks from `~/.claude/settings.json` and the key from `bindings.lua` yourself.
+Your app list in `~/.config/omapult` stays. Remove the hooks from `~/.claude/settings.json` and the key from `bindings.lua` yourself.
 
 ## If something is wrong
 
-- **The panel doesn't open.** Run `omarchy restart shell`, then try `omarchy-shell pult toggle`.
+- **The panel doesn't open.** Run `omarchy restart shell`, then try `omarchy-shell omapult toggle`.
 - **Limits are empty.** Omarchy itself collects them. Sign in to Claude Code or Codex and open the agents panel in Omarchy.
 - **A Claude chat is missing or never seems to wait.** The hooks aren't connected, see above. They only work in chats opened after the change.
 - **Anything else.** Open an [issue](https://github.com/niteover/omapult/issues) with your Omarchy version and a screenshot.
 
 ## What leaves your computer
 
-Coordinates for the weather go to Open-Meteo. They come from Omarchy's weather settings, or, if those are empty, `geo.omarchy.org` works out a rough location. Chats and limits are read on your computer and go nowhere.
+Coordinates for the weather go to Open-Meteo. They come from Omarchy's weather settings, or, if those are empty, `geo.omarchy.org` works out a rough location. To see whether you're online it connects to `1.1.1.1` and, if that fails, `9.9.9.9`. Chats and limits are read on your computer and go nowhere.
 
 ## Goes well with
 
+- [Omaspaces](https://github.com/niteover/omaspaces): workspaces shown as app logos
 - [Omapult theme](https://github.com/niteover/omarchy-omapult-theme): the same colors across the system
 - [Omabrow](https://github.com/niteover/omabrow): a live camera notch for MacBooks
 - [Omari](https://github.com/niteover/omarchy-omari): an assistant you can talk to or text

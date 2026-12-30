@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Хук Claude Code: pult-agent-hook work|wait|end."""
+"""Хук Claude Code: agent-hook work|wait|end."""
 import fcntl
 import json
 import os
@@ -48,13 +48,14 @@ def main():
     sid = event.get('session_id') if isinstance(event, dict) else None
     if not isinstance(sid, str) or not re.fullmatch(r'[A-Za-z0-9-]{1,64}', sid):
         return
-    directory = Path.home() / '.local/state/pult/agents'
+    directory = Path.home() / '.local/state/omapult/agents'
     directory.mkdir(parents=True, exist_ok=True)
     file = directory / (sid + '.json')
     with (directory / '.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if mode == 'end':
             file.unlink(missing_ok=True)
+            (directory / 'changed').write_text(str(time.time()))
             return
         try:
             old = json.loads(file.read_text())
