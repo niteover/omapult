@@ -25,8 +25,9 @@ Rectangle {
     }
   }
   // Не NumberAnimation: та рисует всю панель на каждом кадре экрана, а здесь хватает 30 в секунду.
-  readonly property bool wanted: busy && Style.duration(1) > 0
+  readonly property bool wanted: visible && busy && Style.duration(1) > 0
   property double began: 0
+  onVisibleChanged: if (!visible) { turn.stop(); rest.stop(); angle = 0 }
   onWantedChanged: if (wanted && !turn.running && !rest.running) start()
   Component.onCompleted: if (wanted && !turn.running) start()
   function start() { began = Date.now(); turn.start() }
